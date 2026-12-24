@@ -1,0 +1,144 @@
+/* The Detroit News palette: maroon / grey / white. Font: Source Sans Pro (self-hosted in /fonts). */
+@font-face { font-family: "Source Sans Pro"; src: url("../fonts/source-sans-pro-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans Pro"; src: url("../fonts/source-sans-pro-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans Pro"; src: url("../fonts/source-sans-pro-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --maroon: #7b1e26;
+  --maroon-dark: #5a1219;
+  --maroon-tint: #f6ecec;
+  --grey-900: #2b2b2e;
+  --grey-700: #55555a;
+  --grey-500: #85858b;
+  --grey-300: #d4d4d8;
+  --grey-100: #f3f3f5;
+  --white: #fff;
+  --font: "Source Sans Pro", "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --topbar-h: 44px;
+  --card-w: 410px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body { margin: 0; font-family: var(--font); color: var(--grey-900); background: #e6e6e9; font-size: 18px; line-height: 1.45; }
+
+/* ---------- Chrome ---------- */
+#draftBanner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60; background: #ffd24a; color: #3b2a00;
+  padding: 8px 14px; font-size: 14px; font-weight: 600; text-align: center; border-bottom: 2px solid #b88900;
+}
+#draftBanner code { background: rgba(0,0,0,.08); padding: 1px 5px; border-radius: 3px; }
+.topbar {
+  position: fixed; top: var(--banner-h, 0px); left: 0; right: 0; height: var(--topbar-h); z-index: 50;
+  background: var(--maroon); color: var(--white); display: flex; align-items: center; padding: 0 18px;
+  border-bottom: 2px solid var(--maroon-dark);
+}
+.topbar-title { font-weight: 700; font-size: 15px; letter-spacing: .02em; }
+.progress { position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: transparent; }
+#progressFill { display: block; height: 100%; width: 0; background: #e8c3c6; }
+
+#mapStage { position: fixed; inset: 0; z-index: 0; }
+#map { position: absolute; inset: 0; background: #e6e6e9; }
+.leaflet-container { font-family: var(--font); cursor: default; }
+.leaflet-control-attribution { font-size: 11px; }
+
+.dn-logo {
+  position: fixed; right: 14px; bottom: 14px; z-index: 40; width: 200px; line-height: 0;
+  border: 2px solid var(--white); border-radius: 3px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+.dn-logo img { width: 100%; height: auto; display: block; }
+
+/* ---------- Story layout ---------- */
+#story { position: relative; z-index: 10; pointer-events: none; }
+.step { min-height: 100vh; display: flex; align-items: center; padding: calc(var(--topbar-h) + var(--banner-h, 0px) + 24px) 5vw 24px; }
+.hero { justify-content: center; }
+.hero .card-hero { max-width: 680px; text-align: left; }
+.closing { padding-bottom: 12vh; }
+.drive { position: relative; }
+.drive-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding: calc(var(--topbar-h) + var(--banner-h, 0px) + 24px) 5vw 24px; }
+.card {
+  pointer-events: auto; background: var(--white); width: var(--card-w); max-width: 100%;
+  border-top: 5px solid var(--maroon); border-radius: 3px; box-shadow: 0 4px 22px rgba(0,0,0,.28); padding: 22px 24px 22px;
+}
+.card-wide { width: min(760px, 100%); }
+.card-hero { background: rgba(255,255,255,.96); padding: 34px 38px; }
+
+/* ---------- Type ---------- */
+.kicker { margin: 0 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--maroon); }
+h1, h2, h3 { margin: 0 0 10px; line-height: 1.12; color: var(--grey-900); }
+h1 { font-size: clamp(34px, 5.2vw, 52px); font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 30px; font-weight: 700; }
+h3 { font-size: 20px; margin-top: 20px; }
+p { margin: 0 0 12px; }
+.deck { font-size: 21px; color: var(--grey-700); }
+.byline { font-size: 14px; color: var(--grey-500); margin-bottom: 18px; }
+.scroll-cue { color: var(--maroon); font-weight: 700; margin: 0; animation: bob 1.8s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(5px); } }
+.meta { font-size: 15px; color: var(--grey-700); margin-bottom: 0; }
+ul.plain { margin: 0 0 12px; padding-left: 20px; }
+ul.plain li { margin-bottom: 8px; }
+ul.small { font-size: 16px; }
+.todo { background: #fff6d6; border: 1px dashed #b88900; color: #5a4300; padding: 6px 10px; font-size: 14px; border-radius: 3px; margin: 10px 0 0; }
+.explorer { margin: 16px 0 0; font-weight: 600; }
+.explorer a { color: var(--maroon); }
+
+/* ---------- Drive HUD ---------- */
+.hud-num { font-size: 76px; font-weight: 700; line-height: 1; color: var(--maroon); font-variant-numeric: tabular-nums; }
+.hud-label { font-size: 15px; font-weight: 600; color: var(--grey-700); margin: 4px 0 12px; }
+.bar { height: 8px; background: var(--grey-100); border-radius: 4px; overflow: hidden; margin-bottom: 8px; border: 1px solid var(--grey-300); }
+.bar > span { display: block; height: 100%; width: 0; background: var(--maroon); }
+.hud-line { font-size: 15px; margin-bottom: 4px; color: var(--grey-700); }
+.hud-line b { color: var(--grey-900); font-variant-numeric: tabular-nums; }
+.hud-latest { min-height: 2.6em; }
+
+/* ---------- Results ---------- */
+.big { font-size: 56px; font-weight: 700; line-height: 1; color: var(--maroon); margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+.big-label { font-size: 17px; margin-bottom: 14px; }
+.sens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 14px; }
+.sens div { background: var(--maroon-tint); border-left: 3px solid var(--maroon); padding: 6px 9px; border-radius: 2px; }
+.sens div.on { background: var(--maroon); color: var(--white); }
+.sens b { display: block; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sens span { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.strip-label { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--grey-500); margin: 0 0 4px; font-weight: 700; }
+.strip { position: relative; height: 26px; background: var(--grey-100); border: 1px solid var(--grey-300); border-radius: 3px; margin-bottom: 4px; overflow: hidden; }
+.strip i { position: absolute; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; background: var(--maroon); }
+.strip .gap { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(133,133,139,.18) 0 6px, rgba(133,133,139,.05) 6px 12px); }
+.strip-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--grey-500); margin-bottom: 12px; }
+.agency-list { list-style: none; padding: 0; margin: 0 0 10px; font-size: 16px; }
+.agency-list li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--grey-100); padding: 3px 0; }
+.agency-list .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.agency-list .op { color: var(--grey-500); font-size: 13px; display: block; line-height: 1.2; }
+.fine { font-size: 14px; color: var(--grey-700); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--grey-700); margin: 0 0 12px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.legend .l-near { background: var(--maroon); border: 1.5px solid #fff; box-shadow: 0 0 0 1px var(--maroon); }
+.legend .l-far { background: #fff; border: 1.5px solid var(--maroon); }
+
+.table-wrap { overflow-x: auto; margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th, td { padding: 7px 9px; text-align: right; border-bottom: 1px solid var(--grey-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--grey-700); border-bottom: 2px solid var(--maroon); }
+td.hl { font-weight: 700; color: var(--maroon); }
+
+/* ---------- Map bits ---------- */
+.leaflet-dots-pane { transition: opacity .7s ease; }
+.end-label { background: var(--white); border: 0; border-left: 4px solid var(--maroon); border-radius: 2px; box-shadow: 0 1px 6px rgba(0,0,0,.35); font-weight: 700; font-size: 13px; color: var(--grey-900); padding: 3px 8px; }
+.end-label:before { display: none; }
+.leaflet-tooltip-left.end-label:before, .leaflet-tooltip-right.end-label:before { display: none; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 800px) {
+  body { font-size: 17px; }
+  .step, .drive-sticky { align-items: flex-end; padding: calc(var(--topbar-h) + var(--banner-h, 0px) + 12px) 12px 64px; }
+  .hero { align-items: center; padding-bottom: 24px; }
+  .card { width: 100%; padding: 16px 18px; }
+  .card-hero { padding: 24px 22px; }
+  .agency-list li:nth-child(n+3) { display: none; }
+  .fine { display: none; }
+  .hud-num { font-size: 56px; }
+  .big { font-size: 44px; }
+  h2 { font-size: 25px; }
+  .dn-logo { width: 120px; right: 8px; bottom: 8px; }
+  .topbar-title { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } .leaflet-dots-pane { transition: none; } }
