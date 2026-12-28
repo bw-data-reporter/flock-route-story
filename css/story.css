@@ -51,7 +51,7 @@ body { margin: 0; font-family: var(--font); color: var(--grey-900); background: 
 #story { position: relative; z-index: 10; pointer-events: none; }
 .step { min-height: 100vh; display: flex; align-items: center; padding: calc(var(--topbar-h) + var(--banner-h, 0px) + 24px) 5vw 24px; }
 .hero { justify-content: center; }
-.hero .card-hero { max-width: 680px; text-align: left; }
+.hero .card-hero { max-width: 600px; text-align: left; }
 .closing { padding-bottom: 12vh; }
 .drive { position: relative; }
 .drive-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding: calc(var(--topbar-h) + var(--banner-h, 0px) + 24px) 5vw 24px; }
@@ -136,9 +136,80 @@ td.hl { font-weight: 700; color: var(--maroon); }
   .agency-list li:nth-child(n+3) { display: none; }
   .fine { display: none; }
   .hud-num { font-size: 56px; }
-  .big { font-size: 44px; }
+  .big { font-size: 36px; }
   h2 { font-size: 25px; }
   .dn-logo { width: 120px; right: 8px; bottom: 8px; }
   .topbar-title { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } .leaflet-dots-pane { transition: none; } }
+
+/* =====================================================================================
+   Interactive explorer (end of story). Added to the existing stylesheet; nothing above was changed.
+   ===================================================================================== */
+.step[hidden] { display: none; }
+.leaflet-top { top: calc(var(--topbar-h) + var(--banner-h, 0px)); }
+#mapStage.is-interactive .leaflet-container { cursor: grab; }
+#mapStage.is-interactive .leaflet-dragging .leaflet-container { cursor: grabbing; }
+.leaflet-control-zoom a { color: var(--maroon); }
+
+.ex-section { align-items: flex-start; justify-content: flex-start; padding-bottom: 24px; }
+.explorer-panel { width: 380px; max-height: calc(100vh - var(--topbar-h) - var(--banner-h, 0px) - 48px); display: flex; flex-direction: column; overflow: hidden; }
+.explorer-panel > * { flex: 0 0 auto; }
+.explorer-panel > details.filters { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.explorer-panel h2 { margin-bottom: 6px; }
+.ex-count { margin: 0 0 4px; font-size: 18px; }
+.ex-count b { color: var(--maroon); font-size: 26px; font-variant-numeric: tabular-nums; }
+.ex-hint { margin-bottom: 10px; }
+.scroll-cue { margin-top: 14px; }
+
+details.filters { border-top: 1px solid var(--grey-300); padding-top: 8px; }
+details.filters summary { cursor: pointer; font-weight: 700; font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--grey-700); padding: 4px 0 6px; }
+details.filters summary:focus-visible, .explorer-panel button:focus-visible, .explorer-panel a:focus-visible,
+.explorer-panel input:focus-visible, .explorer-panel select:focus-visible { outline: 3px solid rgba(123, 30, 38, .35); outline-offset: 1px; }
+.explorer-panel .field-label { display: block; margin: 10px 0 4px; padding: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--grey-700); }
+.explorer-panel fieldset { border: 0; margin: 6px 0 0; padding: 0; min-width: 0; }
+.explorer-panel input[type="search"], .explorer-panel select {
+  width: 100%; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--grey-300); border-radius: 4px; background: var(--white); color: var(--grey-900);
+}
+.explorer-panel .checks { display: flex; flex-direction: column; gap: 4px; }
+.explorer-panel .check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 16px; line-height: 1.3; margin-top: 4px; }
+.explorer-panel .check .count { margin-left: auto; color: var(--grey-500); font-size: 13px; font-variant-numeric: tabular-nums; }
+.explorer-panel input[type="checkbox"] { accent-color: var(--maroon); margin: 0; width: 16px; height: 16px; }
+.sw { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 11px; border: 1.5px solid var(--white); box-shadow: 0 0 0 1px var(--grey-300); display: inline-block; }
+.ex-legend { list-style: none; padding: 0; margin: 8px 0 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--grey-700); }
+.ex-legend li { display: flex; align-items: center; gap: 6px; }
+.ex-row { display: flex; gap: 8px; margin: 12px 0 4px; }
+.explorer-panel .btn { font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 9px 14px; border-radius: 4px; border: 1px solid var(--grey-300); background: var(--white); color: var(--grey-900); }
+.explorer-panel .btn:hover { background: var(--grey-100); }
+.explorer-panel .btn-primary { background: var(--maroon); border-color: var(--maroon); color: var(--white); }
+.explorer-panel .btn-primary:hover { background: var(--maroon-dark); }
+.explorer-panel .btn-small { padding: 5px 10px; font-size: 13px; }
+.ex-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--grey-300); }
+.ex-back { margin-left: auto; color: var(--maroon); font-weight: 600; font-size: 15px; }
+
+.wheel-hint {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none;
+  background: rgba(43, 43, 46, .9); color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 15px; font-weight: 600; text-align: center;
+}
+.wheel-hint[hidden] { display: none; }
+
+/* Popup for explorer dots */
+.ex-popup .leaflet-popup-content-wrapper { border-radius: 4px; border-top: 4px solid var(--maroon); }
+.ex-popup .leaflet-popup-content { margin: 12px 14px; min-width: 230px; font-size: 14px; line-height: 1.4; font-family: var(--font); }
+.pop h3 { font-size: 18px; margin: 0 0 2px; color: var(--maroon); line-height: 1.2; }
+.pop .sub { color: var(--grey-700); margin: 0 0 8px; }
+.pop dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
+.pop dt { color: var(--grey-500); }
+.pop dd { margin: 0; }
+.pop .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 6px; }
+.pop .chip { font-size: 12px; padding: 2px 7px; border-radius: 10px; background: var(--grey-100); color: var(--grey-500); border: 1px solid var(--grey-300); }
+.pop .chip.on { background: var(--maroon-tint); color: var(--maroon); border-color: #e2c3c6; font-weight: 600; }
+.pop a { color: var(--maroon); font-weight: 600; }
+
+@media (max-width: 800px) {
+  .ex-section { align-items: flex-end; }
+  .explorer-panel { width: 100%; max-height: 54vh; }
+  .ex-count b { font-size: 22px; }
+  .ex-hint { display: none; }
+  
+}

@@ -10,6 +10,8 @@ Requires: pandas, numpy.  Routing uses the OSRM HTTP API (default: the public de
 light use -- three requests is fine; do not point a high-traffic site at it).
 
 Every matched camera is also written to verification/<route>_cameras.csv so each hit can be checked by hand.
+
+Also writes data/explorer.js (agency, county and source details for every camera) for the interactive map at the end of the story.
 """
 import argparse, json, math, sys, time, urllib.request, urllib.parse
 from datetime import date
@@ -28,19 +30,27 @@ USER_AGENT = "DetroitNewsGraphics-FlockRouteStory/1.0 (build-time use, 3 request
 # Hypothetical trips. Coordinates are approximate civic landmarks -- VERIFY / ADJUST before publishing.
 # `draft` waypoints are only used with --draft and are rough sketches, not real road geometry.
 # ----------------------------------------------------------------------------------------------
+
 ROUTES = [
-    dict(id="commute", from_name="Sterling Heights (City Hall area)", from_ll=(42.5803, -83.0302),
-         to_name="Downtown Detroit (Campus Martius)", to_ll=(42.3318, -83.0467),
-         draft=[(42.5803, -83.0302), (42.5300, -83.0450), (42.4750, -83.0640), (42.4000, -83.0700), (42.3318, -83.0467)]),
-    dict(id="suburban", from_name="Novi (Civic Center area)", from_ll=(42.4817, -83.4755),
-         to_name="St. Clair Shores (City Hall area)", to_ll=(42.4963, -82.8886),
-         draft=[(42.4817, -83.4755), (42.4700, -83.3900), (42.4670, -83.3000), (42.4680, -83.2200), (42.4770, -83.1400),
-                (42.4770, -83.0500), (42.4960, -82.9400), (42.4963, -82.8886)]),
-    dict(id="outstate", from_name="Downtown Detroit (Campus Martius)", from_ll=(42.3318, -83.0467),
-         to_name="Traverse City (downtown)", to_ll=(44.7631, -85.6206),
-         draft=[(42.3318, -83.0467), (42.4000, -83.1000), (42.5000, -83.1500), (42.6600, -83.2900), (42.7900, -83.5800),
-                (43.0200, -83.7000), (43.2500, -83.7900), (43.6000, -83.9300), (44.2700, -84.2400), (44.6600, -84.7300),
-                (44.7300, -85.1800), (44.7631, -85.6206)]),
+    dict(
+        id="commute", from_name="Sterling Heights (near 13 Mile)", from_ll=(42.5210, -82.9939),
+         to_name="Downtown Detroit", to_ll=(42.3318, -83.0467),
+         draft=[(42.5803, -83.0302), (42.5300, -83.0450), (42.4750, -83.0640), (42.4000, -83.0700), (42.3318, -83.0467)]
+         ),
+    dict(
+        id="airport", from_name="Novi (near Grand River)", from_ll=(42.4730, -83.4565),
+        to_name="DTW Airport", to_ll=(42.2069, -83.3555),
+        draft=[(42.5803, -83.0302), (42.5300, -83.0450), (42.4750, -83.0640), (42.4000, -83.0700), (42.3318, -83.0467)]
+    )
+    # dict(id="suburban", from_name="Novi (Civic Center area)", from_ll=(42.4817, -83.4755),
+    #      to_name="St. Clair Shores (City Hall area)", to_ll=(42.4963, -82.8886),
+    #      draft=[(42.4817, -83.4755), (42.4700, -83.3900), (42.4670, -83.3000), (42.4680, -83.2200), (42.4770, -83.1400),
+    #             (42.4770, -83.0500), (42.4960, -82.9400), (42.4963, -82.8886)]),
+    # dict(id="outstate", from_name="Downtown Detroit (Campus Martius)", from_ll=(42.3318, -83.0467),
+    #      to_name="Traverse City (downtown)", to_ll=(44.7631, -85.6206),
+    #      draft=[(42.3318, -83.0467), (42.4000, -83.1000), (42.5000, -83.1500), (42.6600, -83.2900), (42.7900, -83.5800),
+    #             (43.0200, -83.7000), (43.2500, -83.7900), (43.6000, -83.9300), (44.2700, -84.2400), (44.6600, -84.7300),
+    #             (44.7300, -85.1800), (44.7631, -85.6206)]),
 ]
 
 # ----------------------------------------------------------------------------------------------
@@ -137,6 +147,46 @@ def stats(hits, total_km, duration_min):
     s["median_gap_km"] = round(float(np.median(np.diff(pts[1:-1]))), 2) if len(h) > 1 else None
     return s
 
+
+# ----------------------------------------------------------------------------------------------
+# Data for the interactive explorer map at the end of the story (data/explorer.js)
+# ----------------------------------------------------------------------------------------------
+# Michigan county FIPS (state 26) = 2n-1 for the n-th county alphabetically
+MI_COUNTIES = ["Alcona","Alger","Allegan","Alpena","Antrim","Arenac","Baraga","Barry","Bay","Benzie","Berrien","Branch",
+ "Calhoun","Cass","Charlevoix","Cheboygan","Chippewa","Clare","Clinton","Crawford","Delta","Dickinson","Eaton",
+ "Emmet","Genesee","Gladwin","Gogebic","Grand Traverse","Gratiot","Hillsdale","Houghton","Huron","Ingham","Ionia",
+ "Iosco","Iron","Isabella","Jackson","Kalamazoo","Kalkaska","Kent","Keweenaw","Lake","Lapeer","Leelanau","Lenawee",
+ "Livingston","Luce","Mackinac","Macomb","Manistee","Marquette","Mason","Mecosta","Menominee","Midland","Missaukee",
+ "Monroe","Montcalm","Montmorency","Muskegon","Newaygo","Oakland","Oceana","Ogemaw","Ontonagon","Osceola","Oscoda",
+ "Otsego","Ottawa","Presque Isle","Roscommon","Saginaw","St. Clair","St. Joseph","Sanilac","Schoolcraft",
+ "Shiawassee","Tuscola","Van Buren","Washtenaw","Wayne","Wexford"]
+assert len(MI_COUNTIES) == 83
+COUNTY_BY_FIPS = {26000 + 2 * i + 1: n for i, n in enumerate(MI_COUNTIES)}
+ROLES = ["municipal", "sheriff", "tribal"]
+TIERS = ["a_confirmed", "b_arcgis_or_leak", "c_osm_only"]
+
+def write_explorer(df):
+    assert set(df.source_tier) <= set(TIERS), "unexpected source_tier value"
+    assert set(df.role) <= set(ROLES), "unexpected role value"
+    ag = (df.groupby(["agency_name", "ori", "role", "operated_by_name"]).size().reset_index(name="n")
+            .sort_values("agency_name").reset_index(drop=True))
+    assert ag.agency_name.is_unique
+    a_idx = {n: i for i, n in enumerate(ag.agency_name)}
+    fips = sorted({int(c) for c in df.county_geoid})
+    c_idx = {c: i for i, c in enumerate(fips)}
+    rows = []
+    for r in df.itertuples(index=False):
+        # flags bitmask: 1 visually_confirmed, 2 in_analysis, 4 in_arcgis, 8 in_osm, 16 in_leak
+        flags = (bool(r.visually_confirmed) * 1) | (bool(r.in_analysis) * 2) | (bool(r.in_arcgis) * 4) | (bool(r.in_osm) * 8) | (bool(r.in_leak) * 16)
+        rows.append([r.camera_id, round(r.latitude, 6), round(r.longitude, 6), a_idx[r.agency_name],
+                     c_idx[int(r.county_geoid)], TIERS.index(r.source_tier), int(flags)])
+    payload = dict(
+        counties=[COUNTY_BY_FIPS.get(c, f"County {c}") for c in fips],
+        agencies=[dict(n=a.agency_name, ori=a.ori, role=ROLES.index(a.role), op=a.operated_by_name) for a in ag.itertuples()],
+        cameras=rows)
+    (ROOT / "data" / "explorer.js").write_text("window.FLOCK_EXPLORER = " + json.dumps(payload, separators=(",", ":")) + ";\n", encoding="utf-8")
+    print(f"Wrote data/explorer.js ({len(rows):,} cameras, {len(ag)} agencies, {len(fips)} counties)")
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--draft", action="store_true", help="offline placeholder geometry (NOT for publication)")
@@ -182,6 +232,7 @@ def main():
     dots = [[round(a, 5), round(b, 5), tiers.index(t)] for a, b, t in zip(df.latitude, df.longitude, df.source_tier)]
     (ROOT / "data" / "cameras.js").write_text("window.FLOCK_DOTS = " + json.dumps(dots, separators=(",", ":")) + ";\n", encoding="utf-8")
     print(f"Wrote data/routes.js ({'DRAFT geometry' if args.draft else 'real routes'}) and data/cameras.js ({len(dots):,} dots)")
+    write_explorer(df)
 
 if __name__ == "__main__":
     main()
