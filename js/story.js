@@ -15,21 +15,27 @@
     commute: {
       kicker: 'Route 1 \u00B7 A local commute',
       title: 'Sterling Heights to downtown Detroit',
-      intro: 'Picture a weekday drive from Macomb County into the city. Keep scrolling to follow the route and count the license plate readers it passes.',
-      reporting: '[Add reporting: who operates these cameras, how the data is used, relevant policies.]'
+      intro: 'Picture a weekday drive from Macomb County into the city. Keep scrolling to follow the route and count the Flock cameras it passes.',
+      reporting: 'Once you enter Detroit on I-75, a Flock camera appears about once every mile.' 
     },
-    suburban: {
-      kicker: 'Route 2 \u00B7 Across county lines',
-      title: 'Novi to St. Clair Shores',
-      intro: 'This trip crosses Oakland and Macomb counties and passes through jurisdictions with different police agencies.',
-      reporting: '[Add reporting: how agencies in these jurisdictions share or contract for cameras.]'
-    },
-    outstate: {
-      kicker: 'Route 3 \u00B7 A long drive north',
-      title: 'Detroit to Traverse City',
-      intro: 'Out on the highway, the picture changes. Watch how the counter slows down once the route leaves Southeast Michigan.',
-      reporting: '[Add reporting: what the gaps do and don\u2019t mean for rural and northern communities.]'
+    airport: {
+      kicker: 'Route 2 \u00B7 Heading to the airport',
+      title: 'Novi to DTW Airport',
+      intro: 'Maybe you live in Oakland County and you need to catch a flight.',
+      reporting: 'Notice how the cameras were clustered on the Oakland County/Wayne County border and by the airport.'
     }
+    // suburban: {
+    //   kicker: 'Route 2 \u00B7 Across county lines',
+    //   title: 'Novi to St. Clair Shores',
+    //   intro: 'This trip crosses Oakland and Macomb counties and passes through jurisdictions with different police agencies.',
+    //   reporting: '[Add reporting: how agencies in these jurisdictions share or contract for cameras.]'
+    // },
+    // outstate: {
+    //   kicker: 'Route 3 \u00B7 A long drive north',
+    //   title: 'Detroit to Traverse City',
+    //   intro: 'Out on the highway, the picture changes. Watch how the counter slows down once the route leaves Southeast Michigan.',
+    //   reporting: '[Add reporting: what the gaps do and don\u2019t mean for rural and northern communities.]'
+    // }
   };
   // =================================================================================
 
@@ -75,7 +81,7 @@
   // ------------------------------------------------------------------ build sections
   var storyEl = $('#story'), closingEl = $('#closing');
   var secs = [];
-  Array.prototype.forEach.call(storyEl.querySelectorAll('.step'), function (el) { secs.push({ el: el, kind: 'overview' }); });
+  Array.prototype.forEach.call(storyEl.querySelectorAll('.step'), function (el) { secs.push({ el: el, kind: el.getAttribute('data-kind') || 'overview' }); });
 
   function routeStats(r) {
     var s = r.stats;
@@ -111,16 +117,10 @@
     return '<div class="card"><p class="kicker">' + esc(r.copy.title) + '</p>' +
       (n ? '<p class="strip-label">At least</p>' : '') + '<div class="big">' + num(n) + '</div><p class="big-label">known ' + plural(n, 'camera') +
       ' within ' + HEAD + ' meters of a ' + dec(m, 1) + '-mile drive</p>' +
-      '<div class="sens"><div><b>' + num(s.n25) + '</b><span>within 25 m</span></div><div class="on"><b>' + num(s.n50) + '</b><span>within 50 m</span></div><div><b>' + num(s.n100) + '</b><span>within 100 m</span></div></div>' +
       '<p class="strip-label">Where along the route</p><div class="strip" role="img" aria-label="Positions of cameras along the route">' + gap + ticks + '</div>' +
       '<div class="strip-axis"><span>Start</span><span>' + dec(m, 0) + ' mi</span></div>' +
-      (n ? '<p>That works out to about <b>' + dec(s.per_10_miles, 1) + '</b> per 10 miles. The longest stretch without a known camera was <b>' + dec(gapMi, 1) + ' miles</b>' +
-        (gapMin ? ' (roughly ' + gapMin + ' minutes at the route\u2019s average speed)' : '') + '.</p>'
-        : '<p>The route never came within ' + HEAD + ' meters of a camera in the dataset.</p>') +
       (s.agencies.length ? '<p class="strip-label">' + s.agency_count + ' ' + plural(s.agency_count, 'agency', 'agencies') + '</p><ul class="agency-list">' + ag + '</ul>' + (more > 0 ? '<p class="fine">+ ' + more + ' more</p>' : '') : '') +
-      opNote +
-      '<p class="legend"><span><i class="l-near"></i>Within ' + HEAD + ' m</span><span><i class="l-far"></i>51\u2013' + B[B.length - 1] + ' m</span></p>' +
-      (r.copy.reporting ? '<p class="todo">' + esc(r.copy.reporting) + '</p>' : '') + '</div>';
+      opNote + (r.copy.reporting ? '<p class="todo">' + esc(r.copy.reporting) + '</p>' : '') + '</div>';
   }
 
   S.routes.forEach(function (r) {
@@ -141,7 +141,7 @@
   function bannerH() { return S.draft ? $('#draftBanner').offsetHeight : 0; }
   function syncBanner() { document.documentElement.style.setProperty('--banner-h', bannerH() + 'px'); }
   if (S.draft) { $('#draftBanner').hidden = false; syncBanner(); window.addEventListener('load', syncBanner); if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncBanner); }
-  if (EXPLORER_URL) { $('#explorerLink').href = EXPLORER_URL; $('#explorerLine').hidden = false; }
+  if (EXPLORER_URL && $('#explorerLink')) { $('#explorerLink').href = EXPLORER_URL; $('#explorerLine').hidden = false; }
 
   // comparison table
   (function () {
@@ -153,7 +153,9 @@
     $('#compareTable').innerHTML = '<thead><tr><th>Trip</th><th>Miles</th><th>Cameras (\u2264' + HEAD + ' m)</th><th>Per 10 mi</th><th>Agencies</th><th>Longest gap (mi)</th></tr></thead><tbody>' + rows + '</tbody>';
   })();
 
-  // ------------------------------------------------------------------ map
+
+// ------------------------------------------------------------------ map
+  // The map starts non-interactive so scrolling is never trapped; explorer.js turns interaction on at the end.
   var map = L.map('map', {
     zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false,
     boxZoom: false, keyboard: false, touchZoom: false, tap: false, zoomSnap: 0.25, minZoom: 5
@@ -170,7 +172,7 @@
   map.createPane('dots'); map.getPane('dots').style.zIndex = 350; map.getPane('dots').classList.add('leaflet-dots-pane');
   map.createPane('hits'); map.getPane('hits').style.zIndex = 450;
   var dotRenderer = L.canvas({ pane: 'dots', padding: 0.3 });
-  var dotLayer = L.layerGroup(DOTS.map(function (d) {
+  L.layerGroup(DOTS.map(function (d) {
     return L.circleMarker([d[0], d[1]], { renderer: dotRenderer, radius: 2.8, stroke: false, fillColor: '#7b1e26', fillOpacity: .75, interactive: false });
   })).addTo(map);
 
@@ -182,6 +184,18 @@
     return { paddingTopLeft: [Math.min(470, w * 0.42) + 30, top], paddingBottomRight: [30, 60] };
   }
   function fit(bounds) { map.fitBounds(bounds, Object.assign({ animate: !reduce, duration: 1.1, maxZoom: 14 }, fitPadding())); }
+
+  // ------------------------------------------------------------------ explorer (end of story)
+  var explorer = window.FlockExplorer ? window.FlockExplorer({
+    map: map, routes: S.routes, allBounds: allBounds, panel: $('#explorerPanel'), stage: $('#mapStage'),
+    bannerH: bannerH, reduce: reduce
+  }) : null;
+  if (!explorer) {
+    var exSec = $('#explorer'); if (exSec) exSec.hidden = true;
+    secs = secs.filter(function (s) { return s.kind !== 'explorer'; });
+    if (window.console) console.warn('Explorer data missing (data/explorer.js). Run scripts/build_routes.py to generate it.');
+  }
+
 
   // ------------------------------------------------------------------ per-route layers
   var NEAR = { radius: 6.5, color: '#fff', weight: 2, fillColor: '#7b1e26', fillOpacity: 1, pane: 'hits' };
@@ -224,6 +238,8 @@
   var currentKey = null, lastSig = '';
   function enterView(key, r) {
     S.routes.forEach(function (x) { if (x._L && x !== r && map.hasLayer(x._L.group)) map.removeLayer(x._L.group); });
+    if (explorer) { if (key === 'explorer') explorer.enter(); else explorer.exit(); }
+    if (key === 'explorer') return;                         // explorer.js positions the map itself
     if (!r) {
       map.getPane('dots').style.opacity = 1; fit(allBounds);
     } else {
@@ -234,7 +250,7 @@
   }
 
   function render(i, p) {
-    var s = secs[i], r = s.route || null, key = r ? r.id : 'overview';
+    var s = secs[i], r = s.route || null, key = r ? r.id : (s.kind === 'explorer' ? 'explorer' : 'overview');
     if (key !== currentKey) { enterView(key, r); currentKey = key; lastSig = ''; }
     if (!r) return;
     var sig = i + ':' + Math.round(p * 2000);
@@ -277,6 +293,7 @@
   window.addEventListener('scroll', req, { passive: true });
   window.addEventListener('resize', function () {
     syncBanner(); map.invalidateSize();
+    if (currentKey === 'explorer') { if (explorer) explorer.refit(); req(); return; }
     var r = secs.length ? (currentKey === 'overview' ? null : S.routes.filter(function (x) { return x.id === currentKey; })[0]) : null;
     fit(r ? L.latLngBounds(r.latlngs) : allBounds); req();
   });
